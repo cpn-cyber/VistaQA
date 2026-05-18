@@ -6,8 +6,8 @@
     <div class="max-w-4xl mx-auto flex items-start space-x-4" :class="{ 'flex-row-reverse space-x-reverse': isUser }">
       <!-- 头像 -->
       <div v-if="!isUser" class="flex-shrink-0">
-        <div class="w-16 h-16 flex items-center justify-center transition-all duration-200 hover:scale-110">
-          <VistaQAMascot :status="mascotStatus" style="width:64px;height:64px;max-width:64px;" />
+        <div class="assistant-avatar w-16 h-16 flex items-center justify-center transition-all duration-200 hover:scale-105">
+          <img :src="VistaQAIcon" alt="VistaQA" class="assistant-avatar-logo" />
         </div>
       </div>
 
@@ -283,7 +283,7 @@ import PreviewPopup from '@/components/chat/PreviewPopup.vue';
 import PDFViewerModal from '@/components/pdf/PDFViewerModal.vue';
 import ReferenceDocPanel from '@/components/chat/ReferenceDocPanel.vue';
 import ThinkingBlock from '@/components/chat/ThinkingBlock.vue';
-import VistaQAMascot from '@/components/VistaQAMascot.vue';
+import VistaQAIcon from '@/assets/VistaQAIcon.svg';
 
 const props = defineProps({
   message: { type: Object, required: true },
@@ -928,6 +928,19 @@ onUpdated(setupCodeBlocks);
 
 <style scoped>
 /* 复制按钮样式 */
+.assistant-avatar {
+  flex-shrink: 0;
+}
+
+.assistant-avatar-logo {
+  width: 64px;
+  height: 54px;
+  max-width: 64px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 10px 12px rgba(11, 42, 74, 0.16));
+}
+
 .copy-full-response-button {
   display: inline-flex;
   align-items: center;

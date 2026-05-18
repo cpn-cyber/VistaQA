@@ -101,7 +101,7 @@
             <img src="@/assets/VistaQA.svg" alt="VistaQA Logo" class="w-64 h-auto mx-auto mb-6 object-contain">
             <h1 class="text-4xl font-bold mb-3 text-text-primary">VistaQA</h1>
             <p class="text-text-secondary text-lg leading-relaxed">
-              告别纯文本RAG，让问答图文并茂<br>
+              超越文本 RAG，体验图文融合的问答<br>
               <span class="text-sm opacity-75">输入内容，开始你的第一次对话吧！</span>
             </p>
           </div>

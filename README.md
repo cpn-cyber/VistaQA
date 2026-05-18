@@ -1,248 +1,250 @@
-
 <div align="center">
   <img src="frontend/src/assets/VistaQA.svg" width="280" alt="VistaQA Logo">
   <br>
   <h1>VistaQA</h1>
-  
-  [ 简体中文 ] | [ English ](README_EN.md)
+
+  <p><strong>面向论文 PDF 的多模态 RAG 问答系统</strong></p>
+  <p>超越文本 RAG，体验图文融合的问答</p>
 </div>
 
-**VistaQA** 是一个专注于 **PDF 智能解析与图文并茂问答** 的 RAG (Retrieval-Augmented Generation) 系统。
+## 项目名称由来
 
-项目的**核心价值**在于打破传统 RAG 仅限文本的局限，借助大模型（LLM）的深度理解能力，实现对文档中**图片和表格的精准召回**。通过结合 MinIO 对象存储与精心设计的 Prompt，系统能够引导 LLM 在回复中引用图片，避免长图片 URL 带来的困扰。同时，系统将参考来源同步传回前端，实现**实时图片渲染与严格的PDF引用溯源**，有效解决大模型回答的信任问题。
+VistaQA 由 **Vista** 和 **QA** 两部分组成。QA 来自 Question Answering，表示问答系统；Vista 有“视野、景象、视觉感知”的含义，强调系统看到的不只是文字，而是整份 PDF 中的多模态信息。这个命名对应项目目标：在传统文本 RAG 的基础上，引入版式解析、图片理解、表格识别和文本语义检索，让系统从更完整的文档视角完成图文融合问答。
 
-<img src="./images/QA.png" width="100%" />
+## 项目简介
 
-## 🌟 核心亮点
+VistaQA 是一个围绕论文、报告等 PDF 文档构建的智能问答系统。它不只是把 PDF 当作普通文本处理，而是会先进行版式解析，识别标题、正文、图片、表格等内容块，再结合向量检索和大语言模型完成问答。
 
-- **图文并茂的问答体验**：LLM 回答时可内联引用图片，前端实时渲染展示，提供如同阅读原生文档般的丰富体验。
-- **精准的引用溯源**：回答自动附带引用编号，前端展示对应的文档页码、片段与图片预览，点击即可在内嵌 PDF 中高亮定位，解决 LLM 信任问题。
-- **基于版式识别的智能分块**：摒弃破坏信息连续性的传统固定长度/递归分块。充分利用 PDF 解析结果，保留原始段落结构，标题与正文自动合并，小块智能拼接（块大小 1024），兼顾语义完整性与检索精度。
-- **图表深度理解**：针对 PDF 中的图片和表格，调用视觉大模型和文本生成模型生成结构化语义描述，将其转化为向量用于后续召回，大幅提升图表内容的检索命中率。
-- **全方位模型支持**：支持灵活的模型选择与切换，全面兼容**文本生成模型、多模态模型、深度思考模型**。
-- **极致的交互体验**：支持从任意对话节点编辑问题并重新生成；文档处理全程 SSE 实时推送进度。
+系统支持两种文档使用方式：
 
-## 📸 界面预览
+- **会话文件**：在聊天窗口临时上传 PDF，只服务当前对话。
+- **知识库文件**：在知识库中长期保存论文，后续多个对话都可以复用。
 
-| 模型选择 (支持文本/多模态/推理模型)            | 主聊天界面                                   |
-| ---------------------------------------------- | -------------------------------------------- |
-| <img src="./images/models.png" width="100%" /> | <img src="./images/home.png" width="100%" /> |
+在回答问题时，系统会从文档中检索相关片段，生成答案，并给出引用来源。用户可以点击引用跳转到 PDF 原文位置，实现“回答可追溯、依据可查看”的效果。
 
-| 引用溯源 (解决信任问题)                      | PDF高亮溯源                                       |
-| -------------------------------------------- | ------------------------------------------------- |
-| <img src="./images/cite.png" width="100%" /> | <img src="./images/highlight.png" width="100%" /> |
+<img src="./screenshot/上传%20PDF%20后问答.png" width="100%" alt="上传 PDF 后问答" />
 
-| PDF 版式识别                                  | 基于版式的智能分块 (注：前面的序号是chunk id，id相同表示属于同一chunk) |
-| --------------------------------------------- | ---------------------------------------------------------------------- |
-| <img src="./images/parse.png" width="100%" /> | <img src="./images/chunk.png" width="100%" />                          |
 
-| 深度推理 (Reasoning)                           | 视觉理解 (Vision Language)                 |
-| ---------------------------------------------- | ------------------------------------------ |
-| <img src="./images/Reason.png" width="100%" /> | <img src="./images/VL.png" width="100%" /> |
 
-| 任意节点编辑重生成                           | 知识库管理                                 |
-| -------------------------------------------- | ------------------------------------------ |
-| <img src="./images/edit.png" width="100%" /> | <img src="./images/kb.png" width="100%" /> |
+## 功能亮点
 
-## ⚙️ 核心功能
+- **PDF 版式解析**：通过 OCR / 版式解析服务识别论文中的标题、正文、图表和公式区域，并保留 bbox 位置信息。
+- **基于版式的分块策略**：不是简单按固定字数切分，而是尽量保留段落和标题结构，让检索内容更完整。
+- **图文融合问答**：图片、表格等非纯文本内容会被转换成可检索的语义描述，提升论文图表相关问题的回答效果。
+- **知识库管理**：支持创建个人知识库，把论文作为长期资料管理起来。
+- **会话级文档问答**：聊天时也可以直接上传 PDF，用于临时分析单篇论文。
+- **引用溯源**：回答中的引用编号可以展开查看来源片段，也可以跳转到 PDF 高亮原文。
+- **多模型切换**：支持普通文本模型、多模态模型和推理模型，适合不同演示场景。
+- **Docker 部署**：通过 Docker Compose 启动前端、后端、数据库、对象存储和反向代理。
 
-- **高质量 PDF 解析**：对接 PaddleX 版式解析 API，识别文本、标题、图片、表格、公式等版面元素，并精准提取 bbox 坐标。
-- **向量检索**：基于 pgvector 的语义向量检索，支持按会话/知识库范围精确过滤。
-- **问题重写**：结合对话历史自动补全指代词，提升多轮对话下的检索准确率。
-- **知识库管理**：支持创建永久知识库，上传多份 PDF 统一检索。
-- **会话文档**：支持在对话中临时上传 PDF，仅在当前会话内检索。
-- **多用户 / 多会话**：独立账户体系，每用户独立会话与知识库。
-- **兼容任意 LLM**：所有模型均通过 OpenAI 兼容 API 接入，支持 Qwen、DeepSeek、GLM、Ollama 等。
+## 界面展示
+
+下面的截图按演示路径重新排版：宽屏页面单独展示，避免和竖向问答截图放在同一行时被表格行高撑出空白。
+
+### 首页与模型切换
+
+| 首页空会话 | 模型选择下拉 |
+| --- | --- |
+| <img src="./screenshot/首页空会话.png" width="100%" alt="首页空会话" /> | <img src="./screenshot/模型选择下拉.png" width="100%" alt="模型选择下拉" /> |
+
+### 知识库管理
+
+<img src="./screenshot/知识库列表详情.png" width="100%" alt="知识库列表详情" />
+
+### 文档问答与引用溯源
+
+| 上传 PDF 后问答 | PDF 高亮原文 |
+| --- | --- |
+| <img src="./screenshot/上传%20PDF%20后问答.png" width="100%" alt="上传 PDF 后问答" /> | <img src="./screenshot/点击引用后跳到%20PDF%20高亮原文.png" width="100%" alt="PDF 高亮原文" /> |
+
+<img src="./screenshot/回答里的引用弹窗.png" width="100%" alt="回答里的引用弹窗" />
+
+### 解析与分块
+
+| PDF 版式解析展示 | 文档分块展示 |
+| --- | --- |
+| <img src="./screenshot/PDF%20版式解析展示.png" width="100%" alt="PDF 版式解析展示" /> | <img src="./screenshot/文档分块展示.png" width="100%" alt="文档分块展示" /> |
+
+### 多模型能力
+
+| 多模态图片问答 | 推理模型回答 |
+| --- | --- |
+| <img src="./screenshot/多模态图片问答.png" width="100%" alt="多模态图片问答" /> | <img src="./screenshot/推理模型回答.png" width="100%" alt="推理模型回答" /> |
+
+### 编辑重试
+
+<img src="./screenshot/编辑旧问题并重新发送.png" width="100%" alt="编辑旧问题并重新发送" />
+
+## 核心流程
+
+### PDF 入库流程
+
+```text
+上传 PDF
+  -> 保存原始文件到 MinIO
+  -> OCR / 版式解析
+  -> 提取标题、正文、图片、表格和 bbox
+  -> 按 block 进行语义分块
+  -> 图片和表格内容增强
+  -> Embedding 向量化
+  -> 写入 PostgreSQL + pgvector
+```
+
+### RAG 问答流程
+
+```text
+用户提问
+  -> 问题向量化
+  -> 在知识库或会话文件中检索相关 chunk
+  -> 组织上下文和引用编号
+  -> 调用大语言模型生成回答
+  -> 前端流式展示答案
+  -> 支持引用弹窗和 PDF 原文高亮
+```
 
 ## 系统架构
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                       Nginx (8080)                       │
-│          反向代理 + SSE 无缓冲 + 大文件上传               │
-└────────────────┬──────────────────┬─────────────────────┘
-                 │                  │
-        ┌────────▼──────┐   ┌───────▼────────┐
-        │  Frontend      │   │  Backend        │
-        │  Vue3 + Vite   │   │  FastAPI        │
-        │  Nginx 静态    │   │  Python 3.10    │
-        └───────────────┘   └───────┬─────────┘
-                                    │
-              ┌─────────────────────┼──────────────────────┐
-              │                     │                       │
-     ┌────────▼────────┐  ┌─────────▼──────┐  ┌───────────▼───────┐
-     │  PostgreSQL      │  │    MinIO        │  │  PaddleX API      │
-     │  + pgvector      │  │  文件 / 图片    │  │  PDF 版式解析     │
-     │  向量 + 元数据   │  │  对象存储       │  │  (外部服务)       │
-     └─────────────────┘  └────────────────┘  └───────────────────┘
+```text
+浏览器
+  |
+  v
+Nginx :8080
+  |
+  |-- frontend: Vue 3 + Vite
+  |
+  |-- backend: FastAPI
+        |
+        |-- PostgreSQL + pgvector: 用户、会话、文档、chunk、向量
+        |-- MinIO: PDF 原文、裁剪图片等文件对象
+        |-- PaddleX / OCR API: PDF 版式解析
+        |-- LLM / VLM / Embedding / Rerank: 模型能力接入
 ```
 
-**PDF 处理流水线：**
+## 技术栈
 
+| 模块 | 技术 |
+| --- | --- |
+| 前端 | Vue 3、Vite、Tailwind CSS、PDF.js |
+| 后端 | FastAPI、SQLAlchemy、SSE |
+| 数据库 | PostgreSQL、pgvector |
+| 文件存储 | MinIO |
+| 文档解析 | PaddleX / PaddleOCR 版式解析 |
+| 文档处理 | PyMuPDF、Block Chunking |
+| 模型调用 | OpenAI 兼容接口 |
+| 部署 | Docker Compose、Nginx |
+
+## 模型配置
+
+当前项目通过 OpenAI 兼容接口接入模型。这样做的好处是：后端只需要统一使用 `base_url + api_key + model_name`，就可以切换不同厂商或不同模型。
+
+| 类型 | 作用 | 示例模型 |
+| --- | --- | --- |
+| 对话模型 | 普通问答和 RAG 回答生成 | qwen-plus |
+| 多模态模型 | 图片输入与视觉问答 | qwen-vl-plus |
+| 推理模型 | 复杂问题分析和推理 | qwen3-max |
+| 视觉模型 | PDF 图片内容理解 | qwen3-vl-flash |
+| 摘要模型 | 表格、文档片段摘要 | qwen-flash |
+| Embedding 模型 | 文本向量化 | text-embedding-v4 |
+| Rerank 模型 | 检索结果重排序 | gte-rerank-v2 |
+
+## 快速启动
+
+### 1. 进入 Docker 目录
+
+```powershell
+cd C:\Users\13178\Desktop\VistaQA\docker
 ```
-上传 PDF
-  → PaddleX API 版式解析（识别文本/图片/表格/公式块）
-  → PyMuPDF 按 bbox 裁剪图片 → 上传 MinIO
-  → Block Chunker 分块（文本合并 / 图表独立）
-  → Vision LLM 图片描述 / LLM 表格摘要（知识库模式）
-  → Embedding 向量化 → 存入 pgvector
-```
-
-**RAG 检索流水线：**
-
-```
-用户提问
-  → QueryRewrite 问题重写
-  → Embedding 向量化查询
-  → pgvector 相似度检索（按 kb_id / session_id 过滤）
-  → ContextBuilder 构建上下文 + 分配引用编号
-  → REFERENCE_SYSTEM_PROMPT 注入引用规则
-  → LLM 流式生成（SSE 推送）
-  → 前端解析 image:图片N 渲染图片 + [N] 渲染角标
-```
-
-## 快速部署
-
-### 环境要求
-
-- **Docker** ≥ 20.10
-- **Docker Compose** ≥ v2.0
-
-### 1. 克隆项目
-
-```bash
-git clone <your-vistaqa-repository-url> VistaQA
-cd VistaQA
-```
-
-
 
 ### 2. 启动服务
 
-```bash
-cd docker
-docker compose build
+```powershell
 docker compose up -d
 ```
 
-首次运行会自动构建镜像，等待约 3~5 分钟。
+### 3. 查看容器状态
 
-### 3. 访问应用
-
+```powershell
+docker compose ps
 ```
+
+正常情况下，`postgres`、`minio`、`backend`、`frontend`、`nginx` 都应该处于 `Up` 状态。
+
+### 4. 打开页面
+
+```text
 http://localhost:8080
 ```
 
-### 4. 完成模型配置
+如果前端代码有改动，需要重新构建前端镜像：
 
-首次登录后进入**配置页面**，可以选择提供商快速完成模型配置，也可以手动填写模型信息（均支持 OpenAI 兼容 API）：
-
-| 配置项                 | 用途                 | 推荐模型                 |
-| ---------------------- | -------------------- | ------------------------ |
-| **对话模型（文本）**   | 日常对话 / RAG 问答  | qwen-plus、deepseek-chat |
-| **对话模型（多模态）** | 含图片的对话         | qwen-vl-plus             |
-| **视觉模型**           | PDF 图片内容理解     | qwen-vl-flash            |
-| **摘要模型**           | 文档摘要 / 表格理解  | qwen-flash               |
-| **Embedding 模型**     | 文本向量化           | text-embedding-v4        |
-| **Rerank 模型**        | 检索结果重排序       | gte-rerank-v2            |
-| **PaddleX API**        | PDF 版式解析（必填） | 见下方说明               |
-
-> **PaddleX API 获取**：前往 [AI Studio](https://aistudio.baidu.com/paddleocr) 获取 PaddleX 版式解析服务，将 `api_url` 和 `api_token`，填入配置页面。
->
-> **推荐服务商**：[阿里云百炼](https://bailian.console.aliyun.com/)（Qwen 系列）、[硅基流动](https://cloud.siliconflow.cn/)（提供免费额度）等所有兼容 OpenAI API 的提供商均可使用。
-
-配置完成后点击各项的**连接测试**按钮，全部通过后保存即可开始使用。
-
----
-
-### 源码部署（开发者）
-
-需要提前自行部署 PostgreSQL（含 pgvector 扩展）和 MinIO，并在 `backend/.env` 中填写连接信息。
-**部署PostgreSQL和Minio
-```sh
-cd database
-docker compose up -d
+```powershell
+docker compose build --no-cache frontend
+docker compose up -d --force-recreate frontend nginx
 ```
 
-**后端：**
 
-```bash
-conda create -n vistaqa python=3.10
-conda activate vistaqa
-cd backend
-pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
-python main.py
+
+## 示例问题
+
+### 文档问答
+
+```text
+给我讲讲 Transformer 模型架构
 ```
 
-**前端：**
+```text
+这篇论文的核心贡献是什么？
+```
 
-```bash
-cd frontend
-npm install
-npm run dev
+```text
+Self-Attention 和 Multi-Head Attention 分别是什么？
+```
+
+### 视觉理解
+
+```text
+这张图展示的是 Transformer 中的哪一个注意力机制？请按图中的箭头顺序解释从 Q、K、V 到输出的计算过程，并说明 Scale、Mask、Softmax、MatMul 各自的作用。
+```
+
+### 推理问题
+
+```text
+假设 Transformer 的输入序列长度从 n 变成 2n，自注意力机制的计算量会怎么变化？为什么？
 ```
 
 ## 项目结构
 
-```
+```text
 VistaQA/
-├── docker/                      # Docker 部署配置
-│   ├── mount                    # 容器挂载   
-│   ├── docker-compose.yaml      # 服务编排（postgres + minio + backend + frontend + nginx）
-│   └── .env.docker              # 环境变量（数据库、MinIO 账号）
-├── nginx.conf                   # Nginx 反向代理配置（含 SSE 无缓冲规则）
-│
-├── backend/                     # FastAPI 后端
-│   ├── main.py                  # 应用入口，路由注册
-│   ├── config.yaml              # 模型配置（LLM / Embedding / Rerank / OCR）
+├── docker/
+│   ├── docker-compose.yaml      # 一键启动所有服务
+│   ├── config.yaml              # 模型、OCR 等配置
+│   ├── .env.docker              # 数据库和 MinIO 环境变量
+│   ├── init-scripts/            # PostgreSQL 初始化脚本
+│   └── mount/                   # 数据持久化目录
+├── backend/
+│   ├── main.py                  # FastAPI 入口
 │   ├── routers/                 # API 路由
-│   │   ├── llm.py               # 聊天发送、RAG 检索、流式输出
-│   │   ├── documents.py         # 文档处理 SSE、PDF 流式下载
-│   │   ├── knowledge_base.py    # 知识库 CRUD
-│   │   └── ...
 │   ├── services/
-│   │   ├── OcrAndChunk/         # PDF 解析与分块核心模块
-│   │   │   ├── paddle_ocr/      # PaddleX 解析器（client / converter / parser）
-│   │   │   ├── chunk/           # 分块策略（block_chunker / recursive_chunker）
-│   │   │   ├── image_extractor.py  # PyMuPDF 图片裁剪 + MinIO 上传
-│   │   │   └── factory.py       # OCR 解析器工厂
-│   │   ├── document/
-│   │   │   ├── enhancement_service.py  # LLM 图片描述 / 表格摘要
-│   │   │   └── vector_service.py       # Embedding 向量化
-│   │   ├── chat/
-│   │   │   ├── context_builder.py  # 检索结果 → LLM 上下文 + 引用编号
-│   │   │   ├── query_rewrite.py    # 多轮对话问题重写
-│   │   │   └── prompts.py          # 引用规则系统提示词
-│   │   ├── retrieval_service.py    # 统一向量检索入口
-│   │   ├── chat_service.py         # 消息构建（多模态/文本）
-│   │   └── llm_service.py          # LLM 流式调用
-│   ├── models/models.py            # ORM 模型（User / Session / Document / Chunk）
-│   └── crud/                       # 数据库 CRUD
-│
-└── frontend/                    # Vue 3 前端
-    ├── src/views/               # 页面组件
-    │   ├── ChatView.vue         # 主聊天页面
-    │   ├── KnowledgeBaseList.vue / KnowledgeBaseDetail.vue
-    │   ├── PDFViewerPage.vue    # PDF 内嵌预览（PDF.js）
-    │   └── ConfigView.vue       # 模型配置页面
-    └── src/components/          # 可复用组件
-        ├── chat/                # 消息渲染（含图片引用、角标）
-        ├── DocumentUpload.vue   # 文档上传 + 实时进度
-        └── pdf/                 # PDF 查看器组件
+│   │   ├── OcrAndChunk/         # OCR 解析与文档分块
+│   │   ├── chat/                # RAG 上下文、提示词、检索封装
+│   │   └── document/            # 文档处理、向量化、内容增强
+│   ├── crud/                    # 数据库操作
+│   └── models/                  # ORM 数据模型
+├── frontend/
+│   ├── src/views/               # 页面组件
+│   ├── src/components/          # 聊天、PDF、知识库等组件
+│   └── src/services/            # 前端 API 封装
+├── screenshot/                  # 当前版本演示截图
+└── nginx.conf                   # 反向代理配置
 ```
 
-## 后续计划
-- 实现AgenticRAG，智能化检索
-- 支持本地PDF解析，不依赖PaddleOCR API调用
-- 开发OCR服务接口，为bisheng提供OCR解析服务
-
-## 贡献
-
-欢迎提交 Issue 和 Pull Request！
 
 
+## 后续优化方向
 
-
-
-
-
+- 增加本地 OCR 解析能力，降低对外部 OCR 服务的依赖。
+- 接入更完整的 rerank 流程，提升召回结果质量。
+- 增加文档解析结果的调试页面，直接展示 parse 和 chunk 可视化结果。
+- 支持更多文件格式，例如 Word、PPT、Excel 等。
+- 优化长文档下的检索速度和上下文压缩策略。
