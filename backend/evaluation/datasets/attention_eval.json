@@ -1,0 +1,61 @@
+{
+  "name": "attention_is_all_you_need_retrieval_demo",
+  "description": "A small starter set for evaluating retrieval on the Attention Is All You Need paper. Fill expected_chunk_ids after inspecting chunks for stricter metrics.",
+  "cases": [
+    {
+      "id": "attn_001",
+      "question": "Transformer 为什么比循环神经网络更容易并行训练？",
+      "expected_keywords": [
+        ["recurrent", "recurrence"],
+        ["parallelization", "parallel"],
+        "sequential"
+      ]
+    },
+    {
+      "id": "attn_002",
+      "question": "Scaled dot-product attention 的计算公式和缩放因子是什么？",
+      "expected_keywords": [
+        "scaled dot-product attention",
+        "sqrt",
+        ["d_k", "dk"]
+      ]
+    },
+    {
+      "id": "attn_003",
+      "question": "Multi-Head Attention 的作用是什么？",
+      "expected_keywords": [
+        "multi-head attention",
+        "different representation subspaces",
+        "attention function"
+      ]
+    },
+    {
+      "id": "attn_004",
+      "question": "Transformer 的 encoder 和 decoder 分别由哪些子层组成？",
+      "expected_keywords": [
+        "encoder",
+        "decoder",
+        "self-attention",
+        "feed-forward"
+      ]
+    },
+    {
+      "id": "attn_005",
+      "question": "论文为什么需要 positional encoding？",
+      "expected_keywords": [
+        "positional encoding",
+        "order",
+        "sequence"
+      ]
+    },
+    {
+      "id": "attn_006",
+      "question": "Transformer 在机器翻译实验中使用了哪些数据集？",
+      "expected_keywords": [
+        "WMT 2014",
+        ["English-German", "English-to-German"],
+        ["English-French", "English-to-French"]
+      ]
+    }
+  ]
+}

@@ -182,6 +182,38 @@ docker compose build --no-cache frontend
 docker compose up -d --force-recreate frontend nginx
 ```
 
+## RAG 质量评估
+
+项目补充了检索层评估脚本，用来判断用户提问后系统是否召回了正确的文档 chunk。评估支持两种标注方式：
+
+- **严格标注**：在评估集中填写 `expected_chunk_ids`，计算 `Precision@K`、`Recall@K`、`MRR@K`、`NDCG@K`。
+- **轻量标注**：在评估集中填写 `expected_keywords`，先观察召回结果是否覆盖关键概念，适合早期 demo。
+
+进入后端容器后可以运行：
+
+```powershell
+cd C:\Users\13178\Desktop\VistaQA\docker
+docker compose up -d --build backend
+docker compose exec backend bash
+```
+
+查看知识库 ID：
+
+```bash
+python -m evaluation.rag_evaluator --list-kbs
+```
+
+运行示例评估：
+
+```bash
+python -m evaluation.rag_evaluator \
+  --dataset evaluation/datasets/attention_eval.json \
+  --kb-id <你的知识库ID> \
+  --top-k 5
+```
+
+在 Docker 容器里，评估报告默认生成到 `/app/logs/evaluation_reports/`，对应宿主机目录是 `docker/mount/backend_logs/evaluation_reports/`。详细说明见 `backend/evaluation/README.md`。
+
 
 
 ## 示例问题
